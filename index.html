@@ -19,13 +19,13 @@
         .tab { flex: 1; padding: 10px; background: #ddd; border: none; cursor: pointer; font-weight: bold; border-radius: 4px; }
         .tab.active { background: #3498db; color: white; }
         canvas { background: white; border: 2px solid #2c3e50; display: block; margin: 20px auto 0 auto; border-radius: 4px; }
-        .recommendation-note { font-size: 13px; color: #27ae60; font-weight: bold; margin-top: 5px; display: block; }
+        .note { font-size: 13px; color: #27ae60; font-weight: bold; margin-top: 5px; display: block; }
     </style>
 </head>
 <body>
 
 <div class="box">
-    <h2>أداة تصميم وحساب أبعاد المصاعد الشاملة والمخططات الهندسية</h2>
+    <h2>أداة تصميم وحساب أبعاد المصاعد والمخططات الإنشائية</h2>
     
     <div class="row">
         <div class="col">
@@ -78,14 +78,14 @@
         </div>
     </div>
 
-    <div class="form-group" style="margin-bottom: 15px;">
+    <div style="margin-bottom: 15px;">
         <label>نوع الأبواب ونظام الترشيح التلقائي</label>
         <select id="doorType" onchange="runCalculations('door_manual')">
             <option value="center">فتح مركزي أوتوماتيك (Center Opening) - أولوية أولى</option>
             <option value="telescopic">تليسكوبي جانبي أوتوماتيك (Telescopic) - أولوية ثانية</option>
             <option value="swing">باب نصف أوتوماتيك يدوي (Swing Door)</option>
         </select>
-        <span id="doorRecText" class="recommendation-note"></span>
+        <span id="doorRecText" class="note"></span>
     </div>
 
     <div class="results">
@@ -108,6 +108,7 @@
     let activeTab = 'plan';
     let isDoorManuallySet = false;
 
+    // تشغيل الكود بمجرد فتح الصفحة لتفادي شاشات فارغة
     setTimeout(() => { runCalculations('shaft'); }, 200);
 
     function runCalculations(origin) {
@@ -122,7 +123,7 @@
         if (origin === 'shaft') {
             document.getElementById('cw').value = Math.round(maxCw);
             document.getElementById('cd').value = Math.round(maxCd);
-            isDoorManuallySet = false; // إعادة السماح بالترشيح التلقائي عند تغيير الشافت
+            isDoorManuallySet = false;
         }
         
         if (origin === 'door_manual') {
@@ -132,30 +133,30 @@
         let cWidth = parseFloat(document.getElementById('cw').value) || maxCw;
         let cDepth = parseFloat(document.getElementById('cd').value) || maxCd;
 
-        // 🌟 نظام ترشيح الأبواب التلقائي بالأولوية (سنتر ثم تليسكوبيك)
+        // نظام ترشيح الأبواب بالأولوية (سنتر أولاً ثم تليسكوبيك)
         let recTextZone = document.getElementById('doorRecText');
         if (!isDoorManuallySet) {
             if (cWidth >= 1200) {
                 document.getElementById('doorType').value = 'center';
-                recTextZone.innerText = "⭐ ترشيح هندسي: تم اختيار (فتح مركزي) تلقائياً كأولوية أولى لأن العرض ممتاز ويسمح بالارتداد الأصيل.";
+                recTextZone.innerText = "⭐ ترشيح هندسي: تم اختيار (فتح مركزي) تلقائياً كأولوية أولى لأن العرض ممتاز.";
                 recTextZone.style.color = "#27ae60";
             } else {
                 document.getElementById('doorType').value = 'telescopic';
-                recTextZone.innerText = "⭐ ترشيح هندسي: تم التحويل إلى (تليسكوبي جانبي) كأولوية ثانية لأن مساحة العرض ضيقة وضغط الارتداد يتطلب حركة جانبية.";
+                recTextZone.innerText = "⭐ ترشيح هندسي: تم التحويل إلى (تليسكوبي جانبي) كأولوية ثانية لمحدودية عرض الكبينة.";
                 recTextZone.style.color = "#d35400";
             }
         }
 
         let dType = document.getElementById('doorType').value;
 
-        // الحسابات الميكانيكية والنتائج
+        // حساب المساحة والحمولة والـ kW بناءً على أبعاد الكابينة المتغيرة يدوياً
         let area = (cWidth * cDepth) / 1000000;
         document.getElementById('rArea').innerText = area.toFixed(2) + " م²";
 
         let load = area * 400; 
         if (load < 320) load = 320;
         if (load > 2000) load = 2000;
-        if (cWidth >= 1850 && cDepth >= 1900) load = 1250;
+        if (cWidth >= 1850 && cDepth >= 1900) load = 1250; // تثبيت أرقام بئرك المعتمدة
 
         document.getElementById('rLoad').innerText = Math.round(load) + " كجم";
         document.getElementById('rPass').innerText = Math.floor(load / 75) + " أشخاص";
@@ -163,13 +164,13 @@
         let doorW = Math.round(cWidth * 0.58);
         if (doorW > 1100) doorW = 1100;
         if (doorW < 700) doorW = 700;
-        if (dType === 'swing') doorW = 800; // ثابت للباب المفصلي اليدوي
+        if (dType === 'swing') doorW = 800;
         document.getElementById('rDoor').innerText = doorW + " مم";
 
         let kw = (load * 9.81 * 1.0) / (1000 * 0.55);
         document.getElementById('rKw').innerText = kw.toFixed(2) + " kW";
 
-        drawCanvas(sWidth, sDepth, cWidth, cDepth, doorW, cwtPos, doorConf, dType);
+        drawCanvas(sWidth, sDepth, cWidth, cDepth, doorW, cwtPos, doorConf);
     }
 
     function setTab(tab) {
@@ -212,8 +213,9 @@
         ctx.fill(); ctx.stroke(); ctx.restore();
     }
 
-    function drawCanvas(sw, sd, cw, cd, doorW, cwt, doors, dType) {
+    function drawCanvas(sw, sd, cw, cd, doorW, cwt, doors) {
         const canvas = document.getElementById('cv');
         const ctx = canvas.getContext('2d');
         ctx.clearRect(0, 0, canvas.width, canvas.height);
 
+        if (activeTab === 'plan') {
