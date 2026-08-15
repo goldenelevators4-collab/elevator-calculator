@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <title>حاسبة ومخططات المصاعد الشاملة</title>
+    <title>أداة تصميم وحساب أبعاد المصاعد</title>
     <style>
         body { font-family: sans-serif; background: #f4f6f9; padding: 20px; direction: rtl; }
         .box { max-width: 900px; margin: 0 auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
@@ -97,8 +97,8 @@
     let activeTab = 'plan';
     let isCabinManual = false;
 
-    // تشغيل تلقائي ومباشر بدون شاشات بيضاء
-    window.addEventListener('DOMContentLoaded', () => { runCalculations('shaft'); });
+    // تشغيل فوري تلقائي عند فتح الواجهة لضمان ظهور الأرقام مباشرة
+    window.addEventListener('load', () => { runCalculations('shaft'); });
 
     function runCalculations(origin) {
         let sWidth = parseFloat(document.getElementById('sw').value) || 2000;
@@ -109,12 +109,8 @@
         let maxCw = sWidth - (cwtPos === 'side' ? 550 : 400);
         let maxCd = sDepth - (doorConf === 'through' ? 500 : 350);
 
-        if (origin === 'shaft') {
-            isCabinManual = false;
-        }
-        if (origin === 'cabin') {
-            isCabinManual = true;
-        }
+        if (origin === 'shaft') { isCabinManual = false; }
+        if (origin === 'cabin') { isCabinManual = true; }
 
         if (!isCabinManual) {
             document.getElementById('cw').value = Math.round(maxCw);
@@ -124,18 +120,17 @@
         let cWidth = parseFloat(document.getElementById('cw').value) || maxCw;
         let cDepth = parseFloat(document.getElementById('cd').value) || maxCd;
 
-        // حساب المساحة والحمولة والـ kW بناء على مقاس الكابينة الفعلي
+        // حساب المساحة والحمولة والـ kW بناء على مقاس الكابينة
         let area = (cWidth * cDepth) / 1000000;
         document.getElementById('rArea').innerText = area.toFixed(2) + " م²";
 
         let load = area * 380;
         if (load < 320) load = 320;
-        if (cWidth >= 1850 && cDepth >= 1900) load = 1250; 
+        if (cWidth >= 1850 && cDepth >= 1900) load = 1250; // مقاسات بئرك الكبيرة الثابتة
 
         document.getElementById('rLoad').innerText = Math.round(load) + " كجم";
         document.getElementById('rPass').innerText = Math.floor(load / 75) + " أشخاص";
 
-        // حساب مقاس الباب الصافي
         let doorW = Math.round(cWidth * 0.58);
         if (doorW > 1100) doorW = 1100;
         if (doorW < 700) doorW = 700;
@@ -156,20 +151,6 @@
         runCalculations('other');
     }
 
-    function drawArrow(ctx, x1, y1, x2, y2, label) {
-        ctx.strokeStyle = '#95a5a6'; ctx.fillStyle = '#2c3e50'; ctx.lineWidth = 1; ctx.font = '11px sans-serif';
-        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
-        ctx.fillStyle = '#95a5a6';
-        if (x1 === x2) {
-            ctx.fillRect(x1 - 3, y1, 6, 2); ctx.fillRect(x2 - 3, y2 - 2, 6, 2);
-            ctx.fillStyle = '#2c3e50'; ctx.fillText(label, x1 + 6, (y1 + y2) / 2 + 4);
-        } else {
-            ctx.fillRect(x1, y1 - 3, 2, 6); ctx.fillRect(x2 - 2, y2 - 3, 2, 6);
-            ctx.fillStyle = '#2c3e50'; ctx.textAlign = 'center'; ctx.fillText(label, (x1 + x2) / 2, y1 - 5);
-        }
-        ctx.textAlign = 'right';
-    }
-
     function drawCanvas(sw, sd, cw, cd, doorW, cwt, doors) {
         const canvas = document.getElementById('cv');
         const ctx = canvas.getContext('2d');
@@ -182,35 +163,31 @@
             let cw_px = cw * scale, cd_px = cd * scale;
             let d_px = doorW * scale;
 
-            let x_shaft_start = cx - sw_px/2;
-            let y_shaft_start = cy - sd_px/2;
-
+            // رسم البئر
             ctx.strokeStyle = '#2c3e50'; ctx.lineWidth = 2;
-            ctx.strokeRect(x_shaft_start, y_shaft_start, sw_px, sd_px);
+            ctx.strokeRect(cx - sw_px/2, cy - sd_px/2, sw_px, sd_px);
 
+            // رسم الكبينة
             ctx.strokeStyle = '#3498db';
             let kx = cx - cw_px/2;
             let ky = (cy + sd_px/2) - cd_px - (200 * scale);
-            if (cwt === 'side') kx = x_shaft_start + (150 * scale);
+            if (cwt === 'side') kx = (cx - sw_px/2) + (150 * scale);
             ctx.strokeRect(kx, ky, cw_px, cd_px);
 
-            // رسم السكك الميكانيكية باللون الداكن
+            // رسم السكك الميكانيكية باللون الداكن الثابت
             ctx.fillStyle = '#333';
-            ctx.fillRect(kx - 8, ky + cd_px/2 - 2, 8, 4); 
-            ctx.fillRect(kx + cw_px, ky + cd_px/2 - 2, 8, 4); 
-            if (cwt === 'side') {
-                ctx.fillRect(kx + cw_px + (35*scale), ky + cd_px/2 - 2, 8, 4); 
-            } else {
-                ctx.fillRect(cx - 2, y_shaft_start + (20*scale), 4, 8); 
-            }
+            ctx.fillRect(kx - 6, ky + cd_px/2 - 2, 6, 4); 
+            ctx.fillRect(kx + cw_px, ky + cd_px/2 - 2, 6, 4); 
 
+            // رسم الثقل
             ctx.fillStyle = '#e67e22';
             if (cwt === 'side') {
-                ctx.fillRect(kx + cw_px + (25*scale), ky + (cd_px*0.2), 15, cd_px*0.6);
+                ctx.fillRect(kx + cw_px + (25*scale), cy - 40, 15, 80);
             } else {
-                ctx.fillRect(cx - 40, y_shaft_start + (20*scale), 80, 12);
+                ctx.fillRect(cx - 40, (cy - sd_px/2) + (25*scale), 80, 15);
             }
 
+            // رسم الأبواب
             ctx.strokeStyle = '#e74c3c'; ctx.lineWidth = 4;
             ctx.beginPath();
             ctx.moveTo(cx - d_px/2, cy + sd_px/2); ctx.lineTo(cx + d_px/2, cy + sd_px/2);
@@ -222,4 +199,20 @@
                 ctx.stroke();
             }
 
-            ctx.lineWidth = 1;
+            // كتابة الأبعاد بوضوح تام فوق اللوحة
+            ctx.fillStyle = '#2c3e50'; ctx.font = '13px sans-serif'; ctx.lineWidth = 1;
+            ctx.fillText(`البئر الإجمالي: ${Math.round(sw)} × ${Math.round(sd)} مم`, cx - sw_px/2 + 10, cy - sd_px/2 + 20);
+            ctx.fillText(`الكبينة الصافية: ${Math.round(cw)} × ${Math.round(cd)} مم`, kx + 10, ky + 25);
+            ctx.fillText(`فتحة الباب المطلوبة: ${doorW} مم`, cx - d_px/2, cy + sd_px/2 - 15);
+
+        } else {
+            // القطاع الرأسي
+            ctx.strokeStyle = '#2c3e50'; ctx.lineWidth = 2;
+            ctx.strokeRect(150, 50, 150, 320);
+            ctx.fillStyle = 'rgba(52, 152, 219, 0.2)';
+            ctx.fillRect(175, 150, 100, 140);
+            ctx.strokeRect(175, 150, 100, 140);
+            
+            ctx.fillStyle = '#c0392b'; ctx.font = '12px sans-serif';
+            ctx.fillText(`الارتفاع الأخير (OH): ${document.getElementById('oh').value} مم`, 160, 80);
+            ctx.fillText(`الحفرة (Pit): ${document.getElementById('pit').value} مم`, 160, 350);
