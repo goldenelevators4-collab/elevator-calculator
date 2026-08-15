@@ -1,28 +1,186 @@
-Create a comprehensive, production-grade, and highly stable interactive Elevator Design and Dimension Calculator web application using modern HTML5, CSS3, and native JavaScript (ES6+). 
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>أداة تصميم وحساب أبعاد المصاعد الشاملة</title>
+    <style>
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 0; }
+        body { background-color: #f4f7f6; color: #333; padding: 20px; }
+        .container { max-width: 1200px; margin: 0 auto; background: #fff; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        h1 { text-align: center; color: #2c3e50; margin-bottom: 25px; font-size: 24px; border-bottom: 3px solid #3498db; padding-bottom: 10px; }
+        .grid-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 25px; }
+        @media (max-width: 850px) { .grid-layout { grid-template-columns: 1fr; } }
+        .panel { background: #fafafa; border: 1px solid #e0e0e0; padding: 20px; border-radius: 8px; }
+        .panel-title { font-size: 18px; color: #2c3e50; margin-bottom: 15px; font-weight: bold; border-right: 4px solid #3498db; padding-right: 10px; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: 600; font-size: 14px; color: #555; }
+        input[type="number"], select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 5px; font-size: 15px; text-align: center; }
+        .btn-reset { background-color: #e74c3c; color: white; border: none; padding: 12px 20px; border-radius: 5px; cursor: pointer; font-weight: bold; width: 100%; font-size: 16px; transition: background 0.3s; margin-bottom: 15px; }
+        .btn-reset:hover { background-color: #c0392b; }
+        .results-box { background: #eef2f7; padding: 15px; border-radius: 6px; margin-top: 15px; border: 1px dashed #3498db; }
+        .result-item { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #d6dbdf; font-size: 15px; }
+        .result-item:last-child { border-bottom: none; }
+        .result-val { font-weight: bold; color: #2c3e50; }
+        .alert { padding: 10px; border-radius: 5px; font-size: 13px; font-weight: bold; margin-top: 10px; text-align: center; display: none; }
+        .alert-danger { background-color: #fdebd0; color: #b9770e; border: 1px solid #f5c6cb; display: block; color: #c0392b; background: #f9ebd2; }
+        .alert-success { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; display: block; }
+        .tabs { display: flex; gap: 5px; margin-bottom: 15px; border-bottom: 2px solid #ccc; }
+        .tab-btn { flex: 1; padding: 10px; background: #e0e0e0; border: none; cursor: pointer; font-weight: bold; font-size: 14px; border-radius: 5px 5px 0 0; transition: all 0.3s; }
+        .tab-btn.active { background: #3498db; color: white; }
+        .canvas-container { display: flex; justify-content: center; align-items: center; background: #fff; border: 2px solid #2c3e50; border-radius: 8px; padding: 10px; overflow: auto; min-height: 420px; }
+        canvas { background: #fff; display: block; }
+    </style>
+</head>
+<body>
 
-Core Application Requirements:
+<div class="container">
+    <h1>أداة تصميم وحساب أبعاد المصاعد الإنشائية والميكانيكية الشاملة</h1>
+    
+    <button class="btn-reset" onclick="resetToAuto()">🔄 إعادة الضبط والتصميم التلقائي بالكامل (Reset to Auto)</button>
 
-1. Layout & User Interface:
-- Responsive, professional dashboard with clean typography.
-- Clear numeric input fields for: Shaft Width (mm), Shaft Depth (mm), Cabin Width (mm), Cabin Depth (mm), Pit Depth (mm), and Overhead (mm).
-- Dropdown/toggles for Mechanical Configurations: Counterweight Position (Side / Rear), Entrance Configuration (Single Door / Through-Car Double Doors / 90-Degree Corner Doors), and Door Type (Center Opening / Telescopic Side / Swing Door).
-- Display panels for Outputs: Safe Load Capacity (kg), Max Passengers, and Required Motor Power (kW).
-- A tabbed drawing viewport at the bottom containing 3 distinct layout selection tabs: [Plan View], [Section View], and [Front Elevation]. Only one active view renders at a time based on the active tab.
+    <div class="grid-layout">
+        <!-- لوحة التحكم والمدخلات -->
+        <div class="panel">
+            <div class="panel-title">مدخلات الأبعاد والخيارات الميكانيكية</div>
+            
+            <div class="grid-layout" style="grid-template-columns: 1fr 1fr; gap: 10px;">
+                <div class="form-group">
+                    <label>عرض البئر - Shaft W (مم)</label>
+                    <input type="number" id="shaftW" value="2400" oninput="calculateLayout('shaft')">
+                </div>
+                <div class="form-group">
+                    <label>عمق البئر - Shaft D (مم)</label>
+                    <input type="number" id="shaftD" value="2400" oninput="calculateLayout('shaft')">
+                </div>
+            </div>
 
-2. Dual-Input Interlock & Bidirectional Logic:
-- Auto-Calculate Mode (Default): When the user changes Shaft Width or Depth, the system automatically subtracts standard mechanical clearances to calculate and fill the maximum safe Cabin dimensions.
-- Manual Override Mode: If the user directly edits the Cabin Width or Depth input boxes to size them down, the tool must freeze the Shaft dimensions (do not alter the shaft size), allowing a small cabin inside a large shaft.
-- Safety Validation: Implement a strict dynamic boundary check. If manual cabin inputs exceed the maximum available shaft clearance area, display a prominent red error warning stating "Insufficient Shaft Clearance for Mechanical Rails and Brackets".
-- Provide a clear "Reset to Full Auto" button that clears all manual overrides and recalculates optimal dimensions.
+            <div class="grid-layout" style="grid-template-columns: 1fr 1fr; gap: 10px;">
+                <div class="form-group">
+                    <label>عرض الكبينة - Cabin W (مم)</label>
+                    <input type="number" id="cabinW" oninput="calculateLayout('cabin')">
+                </div>
+                <div class="form-group">
+                    <label>عمق الكبينة - Cabin D (مم)</label>
+                    <input type="number" id="cabinD" oninput="calculateLayout('cabin')">
+                </div>
+            </div>
 
-3. Advanced Dynamic Interlocking for Doors & Loads:
-- Automated Door Calculation: Calculate optimal clear entrance door width based on available cabin/shaft width and selected door type mechanics.
-- Door Manual Override with Validity Check: Allow manual clear door width edits. The application must immediately verify if there is enough physical return space for panels to slide back. If invalid, display an inline warning message.
-- Automated Load Calculation: By default, calculate safe load capacity (kg) and passenger limits based on actual calculated cabin floor area.
-- Reverse Load Logic Check: If the user manually changes the Load Capacity (kg) target via input or toggle, perform a reverse engineering validation check. Evaluate if current cabin dimensions satisfy safety codes for that load. Flash a warning if the cabin is too small or too large, and update the calculated Motor Power (kW) instantaneously.
+            <div class="grid-layout" style="grid-template-columns: 1fr 1fr; gap: 10px;">
+                <div class="form-group">
+                    <label>حفرة المصعد - Pit (مم)</label>
+                    <input type="number" id="pit" value="1500" oninput="draw()">
+                </div>
+                <div class="form-group">
+                    <label>الارتفاع الأخير - Overhead (مم)</label>
+                    <input type="number" id="overhead" value="4200" oninput="draw()">
+                </div>
+            </div>
 
-4. 2D Graphical Canvas Viewport:
-- Use HTML5 Canvas or fully scalable SVGs to draw clear, dynamic, and perfectly scaled blueprints for the selected tab view.
-- Plan View: Render shaft boundaries, cabin envelope, counterweight chassis (positioned precisely at side or rear), guide rail brackets, and dynamic door indicators (single, through, or corner). Include clear dimension line arrows showing dimensions.
-- Section View: Draw the vertical profile of the elevator path detailing Pit depth, Cabin heights, Overhead (OH) clearance, and cable ropes properly scaled.
-- Front Elevation: Display the floor landing frame, doors, and clear structural opening layout.
+            <div class="form-group">
+                <label>موقع الثقل والسكك (Counterweight)</label>
+                <select id="cwtPos" onchange="calculateLayout('shaft')">
+                    <option value="side" selected>جانبي (Side) - يفضل للأبعاد الكبيرة</option>
+                    <option value="rear">خلفي (Rear) - يفضل للأبعاد الصغيرة</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>عدد الأبواب واتجاه المداخل</label>
+                <select id="doorConfig" onchange="calculateLayout('shaft')">
+                    <option value="single" selected>باب واحد أمامي (Single)</option>
+                    <option value="through">بابين متقابلين (Through-Car أمامي وخلفي)</option>
+                    <option value="corner">بابين بزاوية 90 درجة (Corner أمامي وجانبي)</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>نوع الأبواب المقترحة</label>
+                <select id="doorType" onchange="calculateLayout('shaft')">
+                    <option value="center" selected>فتح مركزي أوتوماتيك (Center Opening)</option>
+                    <option value="telescopic">تليسكوبي جانبي أوتوماتيك (Telescopic)</option>
+                    <option value="swing">باب نصف أوتوماتيك يدوي (Swing Door)</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>تعديل حمولة الكبينة يدوياً (كيلوجرام)</label>
+                <input type="number" id="loadInput" oninput="calculateLayout('load')">
+            </div>
+
+            <div id="safetyAlert" class="alert"></div>
+            <div id="doorAlert" class="alert"></div>
+        </div>
+
+        <!-- لوحة الرسومات والنتائج الفورية -->
+        <div class="panel">
+            <div class="panel-title">لوحة الحسابات الفورية والمساقط الهندسية</div>
+            
+            <div class="results-box">
+                <div class="result-item">
+                    <span>مساحة أرضية الكبينة:</span>
+                    <span id="resArea" class="result-val">0.00 م²</span>
+                </div>
+                <div class="result-item">
+                    <span>الحمولة التلقائية الآمنة:</span>
+                    <span id="resLoad" class="result-val">0 كجم</span>
+                </div>
+                <div class="result-item">
+                    <span>عدد الأشخاص المناسب:</span>
+                    <span id="resPass" class="result-val">0 أشخاص</span>
+                </div>
+                <div class="result-item">
+                    <span>عرض فتحة الباب الصافية:</span>
+                    <span id="resDoorW" class="result-val font-weight-bold">0 مم</span>
+                </div>
+                <div class="result-item">
+                    <span>قدرة المحرك التقريبية المطلوبة:</span>
+                    <span id="resKw" class="result-val" style="color: #e67e22;">0.00 kW</span>
+                </div>
+            </div>
+
+            <div class="tabs" style="margin-top: 20px;">
+                <button id="tabPlan" class="tab-btn active" onclick="switchTab('plan')">المسقط الأفقي (Plan View)</button>
+                <button id="tabSection" class="tab-btn" onclick="switchTab('section')">القطاع الرأسي (Section View)</button>
+                <button id="tabElevation" class="tab-btn" onclick="switchTab('elevation')">الواجهة الأمامية (Front)</button>
+            </div>
+
+            <div class="canvas-container">
+                <canvas id="elevatorCanvas" width="400" height="400"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let currentTab = 'plan';
+    let isManualCabin = false;
+    let isManualLoad = false;
+
+    // تهيئة البيانات عند بدء تشغيل الأداة
+    window.onload = function() {
+        resetToAuto();
+    };
+
+    function resetToAuto() {
+        isManualCabin = false;
+        isManualLoad = false;
+        document.getElementById('safetyAlert').style.display = 'none';
+        
+        let sw = parseFloat(document.getElementById('shaftW').value);
+        let sd = parseFloat(document.getElementById('shaftD').value);
+        
+        // ترشيحات ذكية مبدئية بناءً على الأبعاد الصغيرة والكبيرة تلقائياً
+        if (sw <= 1600 && sd <= 1600) {
+            document.getElementById('cwtPos').value = 'rear';
+            document.getElementById('doorType').value = 'telescopic';
+        } else {
+            document.getElementById('cwtPos').value = 'side';
+            document.getElementById('doorType').value = 'center';
+        }
+        calculateLayout('shaft');
+    }
+
+    function calculateLayout(trigger) {
+        let sw = parseFloat(document.getElementById('shaftW').value) || 0;
+        let sd = parseFloat(document.getElementById('shaftD').value) || 0;
