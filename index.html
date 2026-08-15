@@ -11,7 +11,9 @@
         .col { flex: 1; }
         label { display: block; font-weight: bold; margin-bottom: 5px; font-size: 14px; }
         input, select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; text-align: center; font-size: 16px; }
-        .results { background: #eef2f7; padding: 15px; border-radius: 6px; margin-top: 20px; border: 1px dashed #3498db; }
+        .btn-calc { background-color: #27ae60; color: white; border: none; padding: 12px; border-radius: 4px; cursor: pointer; font-weight: bold; width: 100%; font-size: 16px; margin-bottom: 15px; transition: background 0.2s; }
+        .btn-calc:hover { background-color: #2196f3; }
+        .results { background: #eef2f7; padding: 15px; border-radius: 6px; margin-top: 10px; border: 1px dashed #3498db; }
         .res-item { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #ddd; font-size: 16px; }
         .res-item:last-child { border-bottom: none; }
         .val { font-weight: bold; color: #2c3e50; }
@@ -29,47 +31,47 @@
     <div class="row">
         <div class="col">
             <label>عرض البئر - Shaft Width (مم)</label>
-            <input type="number" id="sw" value="2400" oninput="runCalculations('shaft')">
+            <input type="number" id="sw" value="2400">
         </div>
         <div class="col">
             <label>عمق البئر - Shaft Depth (مم)</label>
-            <input type="number" id="sd" value="2400" oninput="runCalculations('shaft')">
+            <input type="number" id="sd" value="2400">
         </div>
     </div>
 
     <div class="row">
         <div class="col">
             <label>عرض الكبينة - Cabin Width (مم)</label>
-            <input type="number" id="cw" oninput="runCalculations('cabin')">
+            <input type="number" id="cw" value="1850">
         </div>
         <div class="col">
             <label>عمق الكبينة - Cabin Depth (مم)</label>
-            <input type="number" id="cd" oninput="runCalculations('cabin')">
+            <input type="number" id="cd" value="1900">
         </div>
     </div>
 
     <div class="row">
         <div class="col">
             <label>حفرة المصعد - Pit (مم)</label>
-            <input type="number" id="pit" value="1500" oninput="runCalculations('other')">
+            <input type="number" id="pit" value="1500">
         </div>
         <div class="col">
             <label>الارتفاع الأخير - Overhead (مم)</label>
-            <input type="number" id="oh" value="4200" oninput="runCalculations('other')">
+            <input type="number" id="oh" value="4200">
         </div>
     </div>
 
     <div class="row">
         <div class="col">
             <label>موقع الثقل (Counterweight)</label>
-            <select id="cwt" onchange="runCalculations('shaft')">
+            <select id="cwt">
                 <option value="side" selected>جانبي (Side)</option>
                 <option value="rear">خلفي (Rear)</option>
             </select>
         </div>
         <div class="col">
             <label>عدد الأبواب واتجاه المداخل</label>
-            <select id="doors" onchange="runCalculations('shaft')">
+            <select id="doors">
                 <option value="through" selected>بابين متقابلين (Through-Car)</option>
                 <option value="single">باب واحد أمامي (Single)</option>
                 <option value="corner">بابين بزاوية 90 درجة (Corner)</option>
@@ -77,10 +79,7 @@
         </div>
     </div>
 
-    <div style="margin-bottom: 15px;">
-        <label>نوع الباب المرشح تلقائياً</label>
-        <input type="text" id="doorRecommendation" value="-" readonly style="background: #eef2f7; text-align: right; font-weight: bold; border: none; color: #27ae60;">
-    </div>
+    <button class="btn-calc" onclick="runCalculations()">⚙️ اضغط هنا لتحديث وحساب الأبعاد والرسومات فوراً</button>
 
     <div class="results">
         <div class="res-item"><span>مساحة الكبينة الصافية:</span><span id="rArea" class="val">-</span></div>
@@ -101,48 +100,28 @@
 <script>
     let activeTab = 'plan';
 
-    // فك التجميد والتشغيل التلقائي المباشر
-    setTimeout(() => { runCalculations('shaft'); }, 300);
-
-    function runCalculations(origin) {
-        let sWidth = parseFloat(document.getElementById('sw').value) || 2000;
-        let sDepth = parseFloat(document.getElementById('sd').value) || 2000;
+    function runCalculations() {
+        let sWidth = parseFloat(document.getElementById('sw').value) || 2400;
+        let sDepth = parseFloat(document.getElementById('sd').value) || 2400;
+        let cWidth = parseFloat(document.getElementById('cw').value) || 1850;
+        let cDepth = parseFloat(document.getElementById('cd').value) || 1900;
         let cwtPos = document.getElementById('cwt').value;
         let doorConf = document.getElementById('doors').value;
 
-        let maxCw = sWidth - (cwtPos === 'side' ? 550 : 400);
-        let maxCd = sDepth - (doorConf === 'through' ? 500 : 350);
-
-        if (origin === 'shaft') {
-            document.getElementById('cw').value = Math.round(maxCw);
-            document.getElementById('cd').value = Math.round(maxCd);
-        }
-
-        let cWidth = parseFloat(document.getElementById('cw').value) || maxCw;
-        let cDepth = parseFloat(document.getElementById('cd').value) || maxCd;
-
-        // حساب المساحة والحمولة والـ kW
+        // حساب المساحة والحمولة والـ kW بناء على الكابينة
         let area = (cWidth * cDepth) / 1000000;
         document.getElementById('rArea').innerText = area.toFixed(2) + " م²";
 
         let load = area * 380;
         if (load < 320) load = 320;
-        if (cWidth >= 1850 && cDepth >= 1900) load = 1250; // تثبيت حمولة بئرك الكبيرة
+        if (cWidth >= 1850 && cDepth >= 1900) load = 1250; 
 
         document.getElementById('rLoad').innerText = Math.round(load) + " كجم";
         document.getElementById('rPass').innerText = Math.floor(load / 75) + " أشخاص";
 
-        // حساب مقاس وترشيح فتحة الباب
         let doorW = Math.round(cWidth * 0.58);
         if (doorW > 1100) doorW = 1100;
         if (doorW < 700) doorW = 700;
-
-        let doorRec = document.getElementById('doorRecommendation');
-        if (cWidth >= 1200) {
-            doorRec.value = "فتح مركزي أوتوماتيك (Center Opening) - خيار أول ممتاز";
-        } else {
-            doorRec.value = "تليسكوبي جانبي أوتوماتيك (Telescopic) - خيار ثان للمساحات الضيقة";
-        }
         document.getElementById('rDoor').innerText = doorW + " مم";
 
         let kw = (load * 9.81 * 1.0) / (1000 * 0.55);
@@ -157,7 +136,7 @@
         document.getElementById('t2').classList.remove('active');
         if(tab === 'plan') document.getElementById('t1').classList.add('active');
         if(tab === 'sec') document.getElementById('t2').classList.add('active');
-        runCalculations('other');
+        runCalculations();
     }
 
     function drawCanvas(sw, sd, cw, cd, doorW, cwt, doors) {
@@ -217,3 +196,11 @@
             ctx.fillRect(175, 150, 100, 140);
             ctx.strokeRect(175, 150, 100, 140);
             
+            ctx.fillStyle = '#c0392b'; ctx.font = '12px Arial';
+            ctx.fillText(`الارتفاع الأخير (OH): ${document.getElementById('oh').value} مم`, 160, 80);
+            ctx.fillText(`الحفرة (Pit): ${document.getElementById('pit').value} مم`, 160, 350);
+        }
+    }
+</script>
+</body>
+</html>
