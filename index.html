@@ -1,0 +1,28 @@
+Create a comprehensive, production-grade, and highly stable interactive Elevator Design and Dimension Calculator web application using modern HTML5, CSS3, and native JavaScript (ES6+). 
+
+Core Application Requirements:
+
+1. Layout & User Interface:
+- Responsive, professional dashboard with clean typography.
+- Clear numeric input fields for: Shaft Width (mm), Shaft Depth (mm), Cabin Width (mm), Cabin Depth (mm), Pit Depth (mm), and Overhead (mm).
+- Dropdown/toggles for Mechanical Configurations: Counterweight Position (Side / Rear), Entrance Configuration (Single Door / Through-Car Double Doors / 90-Degree Corner Doors), and Door Type (Center Opening / Telescopic Side / Swing Door).
+- Display panels for Outputs: Safe Load Capacity (kg), Max Passengers, and Required Motor Power (kW).
+- A tabbed drawing viewport at the bottom containing 3 distinct layout selection tabs: [Plan View], [Section View], and [Front Elevation]. Only one active view renders at a time based on the active tab.
+
+2. Dual-Input Interlock & Bidirectional Logic:
+- Auto-Calculate Mode (Default): When the user changes Shaft Width or Depth, the system automatically subtracts standard mechanical clearances to calculate and fill the maximum safe Cabin dimensions.
+- Manual Override Mode: If the user directly edits the Cabin Width or Depth input boxes to size them down, the tool must freeze the Shaft dimensions (do not alter the shaft size), allowing a small cabin inside a large shaft.
+- Safety Validation: Implement a strict dynamic boundary check. If manual cabin inputs exceed the maximum available shaft clearance area, display a prominent red error warning stating "Insufficient Shaft Clearance for Mechanical Rails and Brackets".
+- Provide a clear "Reset to Full Auto" button that clears all manual overrides and recalculates optimal dimensions.
+
+3. Advanced Dynamic Interlocking for Doors & Loads:
+- Automated Door Calculation: Calculate optimal clear entrance door width based on available cabin/shaft width and selected door type mechanics.
+- Door Manual Override with Validity Check: Allow manual clear door width edits. The application must immediately verify if there is enough physical return space for panels to slide back. If invalid, display an inline warning message.
+- Automated Load Calculation: By default, calculate safe load capacity (kg) and passenger limits based on actual calculated cabin floor area.
+- Reverse Load Logic Check: If the user manually changes the Load Capacity (kg) target via input or toggle, perform a reverse engineering validation check. Evaluate if current cabin dimensions satisfy safety codes for that load. Flash a warning if the cabin is too small or too large, and update the calculated Motor Power (kW) instantaneously.
+
+4. 2D Graphical Canvas Viewport:
+- Use HTML5 Canvas or fully scalable SVGs to draw clear, dynamic, and perfectly scaled blueprints for the selected tab view.
+- Plan View: Render shaft boundaries, cabin envelope, counterweight chassis (positioned precisely at side or rear), guide rail brackets, and dynamic door indicators (single, through, or corner). Include clear dimension line arrows showing dimensions.
+- Section View: Draw the vertical profile of the elevator path detailing Pit depth, Cabin heights, Overhead (OH) clearance, and cable ropes properly scaled.
+- Front Elevation: Display the floor landing frame, doors, and clear structural opening layout.
